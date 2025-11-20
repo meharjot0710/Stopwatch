@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch</title>
+<style>
+  body {
+    background-color: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .container {
+    text-align: center;
+    border: 2px solid white;
+    padding: 30px;
+    border-radius: 10px;
+  }
+  label {
+    font-size: 2em;
+    display: block;
+    margin-bottom: 20px;
+  }
+  button {
+    font-size: 1em;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+  }
+  #startBtn.running {
+    background-color: red;
+    color: white;
+  }
+  ul {
+    text-align: left;
+    margin-top: 20px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding-left: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <label id="timeLabel">00:00:00</label>
+  <button id="startBtn">Start</button>
+  <button id="lapBtn">Lap</button>
+  <ul id="lapList"></ul>
+</div>
+
+<script>
+let hours = 0, minutes = 0, seconds = 0;
+let interval = null;
+let running = false;
+
+const timeLabel = document.getElementById('timeLabel');
+const startBtn = document.getElementById('startBtn');
+const lapBtn = document.getElementById('lapBtn');
+const lapList = document.getElementById('lapList');
+
+function updateTime() {
+  seconds++;
+  if(seconds >= 60) { seconds = 0; minutes++; }
+  if(minutes >= 60) { minutes = 0; hours++; }
+  timeLabel.textContent = 
+    String(hours).padStart(2,'0') + ':' +
+    String(minutes).padStart(2,'0') + ':' +
+    String(seconds).padStart(2,'0');
+}
+
+// Start / Stop button
+startBtn.onclick = () => {
+  if(!running) {
+    interval = setInterval(updateTime, 1000);
+    running = true;
+    startBtn.textContent = 'Stop';
+    startBtn.classList.add('running');
+    lapBtn.textContent = 'Lap';
+  } else {
+    clearInterval(interval);
+    running = false;
+    startBtn.textContent = 'Start';
+    startBtn.classList.remove('running');
+    lapBtn.textContent = 'Reset';
+  }
+}
+
+// Lap / Reset button
+lapBtn.onclick = () => {
+  if(running) {
+    const li = document.createElement('li');
+    li.textContent = timeLabel.textContent;
+    lapList.prepend(li);
+  } else {
+    // Reset
+    hours = 0; minutes = 0; seconds = 0;
+    timeLabel.textContent = '00:00:00';
+    lapList.innerHTML = '';
+  }
+}
+</script>
+
+</body>
+</html>
